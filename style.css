@@ -34,6 +34,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #song small { font-size: 12px; font-weight: 600; opacity: .75; }
 
 #lyrics {
+  overflow-anchor: none; /* the glide animation would otherwise make the browser scroll back */
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none;
   padding: 0 var(--side); scrollbar-width: none;
   -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 80%, transparent);
@@ -45,12 +46,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .line { display: block; width: 100%; padding: 13px 0; font-size: clamp(30px, 8.8vw, 46px); font-weight: 800; line-height: 1.18; letter-spacing: -.02em; overflow-wrap: break-word; }
 .line > span {
-  display: block; transform-origin: 0 50%; transform: scale(.96); opacity: .34; filter: blur(var(--blur, 0));
-  transition: transform .5s cubic-bezier(.3, 0, .1, 1), opacity .4s ease, filter .5s ease;
+  display: block; transform-origin: 0 50%; transform: scale(.87); opacity: .34; filter: blur(var(--blur, 0));
+  transition: transform .6s cubic-bezier(.2, .9, .25, 1.08), opacity .4s ease, filter .5s ease, text-shadow .6s ease;
 }
 .line.on > span { transform: none; opacity: 1; }
+.line.on > span:not(:has(.word)) { text-shadow: 0 0 .55em rgb(255 255 255 / .5); }
 .browsing .line > span { filter: none; }
 .word { background: linear-gradient(90deg, #fff calc(var(--p, 0) * 1% - 8%), rgb(255 255 255 / .36) calc(var(--p, 0) * 1% + 8%)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.word.whole { display: inline-block; transform-origin: 50% 80%; }
+.on .word.lit { filter: drop-shadow(0 0 .22em rgb(255 255 255 / calc(var(--g) * .8))); }
+.on .word.whole.lit { transform: translateY(calc(var(--g) * -.05em)) scale(calc(1 + var(--g) * .07)); }
 .line:not(.on) .word { background: none; -webkit-text-fill-color: currentColor; }
 
 .gap { height: 52px; display: flex; gap: 9px; align-items: center; opacity: 0; transition: opacity .4s; }
@@ -81,4 +86,5 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .wash i:nth-child(1) { transform: translate(-30vmax, -30vmax); }
   .wash i:nth-child(2) { transform: translate(35vmax, 30vmax); }
   .line > span { transition: opacity .2s; }
+  .on .word.whole.lit { transform: none; }
 }

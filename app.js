@@ -56,6 +56,27 @@ function clear() {
   pane.scrollTop = 0;
 }
 
+// Spaces stay outside the spans. Only whole words may lift: a lone syllable or a CJK character
+// has to stay inline, or lines could break in the wrong place.
+function wordNodes(w, i, all) {
+  const [, before, text, after] = w.text.match(/^(\s*)([^]*?)(\s*)$/);
+  const starts = i === 0 || before || /\s$/.test(all[i - 1].text);
+  const ends = i === all.length - 1 || after || /^\s/.test(all[i + 1].text);
+  const span = document.createElement('span');
+  span.className = starts && ends ? 'word whole' : 'word';
+  span.textContent = text;
+  return [before, span, after];
+}
+
+// 0 to 1: swells as a word is sung, then fades. Long held words glow the most.
+function glow(w, now) {
+  const length = Math.max(1, w.end - w.start), since = now - w.start;
+  const swell = Math.min(1, since / Math.min(length, 450)), fade = 1 - Math.max(0, now - w.end) / 550;
+  if (since <= 0 || fade <= 0) return 0;
+  const ease = x => x * x * (3 - 2 * x);
+  return ease(swell) * ease(fade) * Math.max(0.35, Math.min(1, length / 1000));
+}
+
 function render(result) {
   clear();
   if (result.kind === 'none') return say('No lyrics for this one', "It isn't in the lyrics database yet. The next song will load by itself.");
@@ -81,7 +102,7 @@ function render(result) {
     b.type = 'button';
     b.className = 'line';
     const inner = document.createElement('span');
-    if (l.words) inner.append(...l.words.map(w => Object.assign(document.createElement('span'), { className: 'word', textContent: w.text })));
+    if (l.words) inner.append(...l.words.flatMap(wordNodes));
     else inner.textContent = l.text;
     b.append(inner);
     b.onclick = () => jump(l.start);
@@ -135,6 +156,9 @@ function tick() {
     line.words.forEach((w, i) => {
       const p = Math.max(0, Math.min(1, (now - w.start) / Math.max(1, w.end - w.start)));
       spans[i].style.setProperty('--p', (p * 116 - 8).toFixed(1));
+      const g = glow(w, now).toFixed(2);
+      spans[i].style.setProperty('--g', g);
+      spans[i].classList.toggle('lit', g > 0);
     });
   } else if (line?.gap) {
     const p = (now - line.start) / (line.end - line.start) * 3;
