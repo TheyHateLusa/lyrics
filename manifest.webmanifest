@@ -1,0 +1,3 @@
+{ "name": "Lyrics", "short_name": "Lyrics", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#2a1420", "theme_color": "#2a1420",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

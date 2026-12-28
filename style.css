@@ -1,0 +1,84 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html { background: #2a1420; } /* on html only: a body background would cover the backdrop */
+body {
+  --side: 24px;
+  color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+
+/* Backdrop: soft pools of the cover's colours, drifting. Only transforms move, so it stays cheap. */
+#backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.wash { position: absolute; inset: 0; background: var(--d); animation: appear 1.6s ease both; }
+.wash i { position: absolute; width: 150vmax; height: 150vmax; left: 50%; top: 50%; margin: -75vmax; border-radius: 50%; will-change: transform; }
+.wash i:nth-child(1) { background: radial-gradient(closest-side, var(--a), transparent); animation: drift1 31s linear infinite; }
+.wash i:nth-child(2) { background: radial-gradient(closest-side, var(--b), transparent); animation: drift2 43s linear infinite; }
+.wash i:nth-child(3) { background: radial-gradient(closest-side, var(--c), transparent); animation: drift3 37s linear infinite; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes drift1 { from { transform: rotate(0) translate(34vmax) scale(.9); } to { transform: rotate(360deg) translate(34vmax) scale(.9); } }
+@keyframes drift2 { from { transform: rotate(130deg) translate(40vmax) scale(.8); } to { transform: rotate(-230deg) translate(40vmax) scale(.8); } }
+@keyframes drift3 { from { transform: rotate(240deg) translate(28vmax) scale(.7); } to { transform: rotate(600deg) translate(28vmax) scale(.7); } }
+.paused .wash i { animation-play-state: paused; }
+
+#song { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 14px var(--side) 12px; color: inherit; text-decoration: none; }
+#art { display: block; border-radius: 4px; object-fit: contain; }
+#song > span { min-width: 0; font-size: 16px; line-height: 1.3; }
+#title, #artist { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#title { font-weight: 650; }
+#artist { opacity: .75; }
+#song small { font-size: 12px; font-weight: 600; opacity: .75; }
+
+#lyrics {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none;
+  padding: 0 var(--side); scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 80%, transparent);
+  mask-image: linear-gradient(transparent, #000 7%, #000 80%, transparent);
+}
+#lyrics::-webkit-scrollbar { display: none; }
+#lyrics.synced::before { content: ""; display: block; height: 14vh; }
+#lyrics.synced::after { content: ""; display: block; height: 75vh; }
+
+.line { display: block; width: 100%; padding: 13px 0; font-size: clamp(30px, 8.8vw, 46px); font-weight: 800; line-height: 1.18; letter-spacing: -.02em; overflow-wrap: break-word; }
+.line > span {
+  display: block; transform-origin: 0 50%; transform: scale(.96); opacity: .34; filter: blur(var(--blur, 0));
+  transition: transform .5s cubic-bezier(.3, 0, .1, 1), opacity .4s ease, filter .5s ease;
+}
+.line.on > span { transform: none; opacity: 1; }
+.browsing .line > span { filter: none; }
+.word { background: linear-gradient(90deg, #fff calc(var(--p, 0) * 1% - 8%), rgb(255 255 255 / .36) calc(var(--p, 0) * 1% + 8%)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.line:not(.on) .word { background: none; -webkit-text-fill-color: currentColor; }
+
+.gap { height: 52px; display: flex; gap: 9px; align-items: center; opacity: 0; transition: opacity .4s; }
+.gap.on { opacity: 1; }
+.gap i { width: 13px; height: 13px; border-radius: 50%; background: #fff; opacity: calc(.3 + .7 * var(--p, 0)); animation: breathe 3s ease-in-out infinite; }
+.paused .gap i { animation-play-state: paused; }
+@keyframes breathe { 50% { transform: scale(1.18); } }
+
+#lyrics.plain { padding-top: 8vh; padding-bottom: 25vh; font-size: 22px; font-weight: 650; line-height: 1.45; }
+.plain p { min-height: 1.45em; }
+.plain .note { font-size: 15px; font-weight: 500; opacity: .75; margin-bottom: 24px; }
+
+#notice { position: fixed; inset: 0; padding: 0 var(--side) 12vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; pointer-events: none; }
+#notice > * { pointer-events: auto; max-width: 30ch; }
+#notice h1 span { display: block; opacity: .36; margin-bottom: 14px; }
+#notice h1 span.lit { opacity: 1; }
+#notice h1 { font-size: 34px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+#notice p { font-size: 17px; line-height: 1.45; opacity: .8; margin-top: 12px; white-space: pre-line; }
+#notice button { margin-top: 26px; padding: 15px 24px; border-radius: 14px; background: #fff; color: #2a1420; font-size: 17px; font-weight: 650; }
+#notice button:active { opacity: .7; }
+#notice .quiet { background: none; color: #fff; padding: 10px 0; margin-top: 12px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+
+#toast { position: fixed; left: var(--side); right: var(--side); bottom: calc(24px + env(safe-area-inset-bottom)); padding: 14px 18px; border-radius: 14px; background: #fff; color: #2a1420; font-size: 15px; font-weight: 600; opacity: 0; transform: translateY(12px); transition: .25s; pointer-events: none; }
+#toast.show { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wash i, .gap i { animation: none; }
+  .wash i:nth-child(1) { transform: translate(-30vmax, -30vmax); }
+  .wash i:nth-child(2) { transform: translate(35vmax, 30vmax); }
+  .line > span { transition: opacity .2s; }
+}
